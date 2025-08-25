@@ -1,0 +1,188 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\NormalUser;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
+class NormalUserController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $normalUsers=NormalUser::orderBy('id', 'desc')
+        ->paginate(10);
+        return response()->view('cms.normalUser.index', compact('normalUsers'));
+
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return response()->view('cms.normalUser.create');
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        {
+                $validator = Validator($request->all(), [
+                'first_name' => 'required',
+                'last_name' => 'required',
+                'mobile' => 'required|custom_mobile', // استخدم القاعدة المخصصة هنا
+                'password' => 'required',
+                'email' => 'required',
+            ], [
+                'first_name.required' => 'الاسم الأول مطلوب',
+                'last_name.required' => 'اسم العائلة مطلوب',
+                'mobile.required' => 'رقم الهاتف مطلوب ويجب أن يبدأ بـ 05 ويحتوي على 10 أحرف',
+                'mobile.custom_mobile' => 'رقم الهاتف مطلوب ويجب أن يبدأ بـ 05 ويحتوي على 10 أحرف',
+                'password.required' => 'كلمة المرور مطلوبة',
+                'email.required' => 'البريد الإلكتروني مطلوب',
+            ]);
+
+
+            if (!$validator->fails()) {
+
+                $normalUsers = new NormalUser();
+                $normalUsers->email = $request->get('email');
+                $normalUsers->password = Hash::make($request->get('password'));
+
+                $isSaved = $normalUsers->save();
+                if($isSaved){
+                    $users = new User();
+
+                    if (request()->hasFile('image')) {
+
+                        $image = $request->file('image');
+
+                        $imageName = time() . 'image.' . $image->getClientOriginalExtension();
+
+                        $image->move('storage/images/normalUser', $imageName);
+                        // $image->storeAs('storage/images/admin', $imageName);
+
+                        $users->image = $imageName;
+                    }
+                    // $roles=Role::findOrFail($request->get('role_id'));
+                    // $admins->assignRole($roles->name);
+
+                    $users->first_name = $request->get('first_name');
+                    $users->last_name = $request->get('last_name');
+                    $users->mobile = $request->get('mobile');
+                    $users->date = $request->get('date');
+                    $users->actor()->associate($normalUsers);
+                    $isSaved = $users->save();
+
+                    return response()->json([
+                        'icon' => 'success' ,
+                        'title' => "تم انشاء مستخدم جديد بنجاح",
+                    ] , 200);
+
+                }
+            } else {
+                return response()->json([
+                    'icon' => 'error',
+                    'title' => $validator->getMessageBag()->first(),
+                ], 400);
+            }
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        $normalUsers = NormalUser::find($id);
+        return response()->view('cms.normalUser.show', compact('normalUsers'));
+
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        $normalUsers = NormalUser::findOrFail($id);
+        return response()->view('cms.normalUser.edit',compact('normalUsers'));
+
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+
+        $validator = Validator($request->all(), [
+            'first_name' => 'required',
+            'last_name' => 'required',
+            'mobile' => 'required|custom_mobile', // استخدم القاعدة المخصصة هنا
+            // 'password' => 'required',
+            'email' => 'required',
+        ], [
+            'first_name.required' => 'الاسم الأول مطلوب',
+            'last_name.required' => 'اسم العائلة مطلوب',
+            'mobile.required' => 'رقم الهاتف مطلوب ويجب أن يبدأ بـ 05 ويحتوي على 10 أحرف',
+            'mobile.custom_mobile' => 'رقم الهاتف مطلوب ويجب أن يبدأ بـ 05 ويحتوي على 10 أحرف',
+            // 'password.required' => 'كلمة المرور مطلوبة',
+            'email.required' => 'البريد الإلكتروني مطلوب',
+        ]);
+
+        if(! $validator->fails()){
+
+            $normalUsers = NormalUser::findOrFail($id);
+            $normalUsers->email = $request->get('email');
+
+            $isUpdated = $normalUsers->save();
+
+            if($isUpdated){
+                $users = $normalUsers->user;
+
+                if (request()->hasFile('image')) {
+
+                    $image = $request->file('image');
+
+                    $imageName = time() . 'image.' . $image->getClientOriginalExtension();
+
+                    $image->move('storage/images/normalUser', $imageName);
+                    // $image->storeAs('storage/images/admin', $imageName);
+
+                    $users->image = $imageName;
+                }
+
+                $users->first_name = $request->get('first_name');
+                $users->last_name = $request->get('last_name');
+                $users->mobile = $request->get('mobile');
+                $users->date = $request->get('date');
+                $users->actor()->associate($normalUsers);
+                $isSaved = $users->save();
+
+                return ['redirect' => route('normalUsers.index')];
+
+            }
+
+        } else {
+            return response()->json([
+                'icon' => 'error',
+                'title' => $validator->getMessageBag()->first(),
+            ], 400);
+        }
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        $normalUsers = NormalUser::destroy($id);
+    }
+}
