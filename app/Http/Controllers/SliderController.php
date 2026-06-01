@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Slider;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 
 class SliderController extends Controller
 {
@@ -105,41 +106,46 @@ class SliderController extends Controller
     public function update(Request $request, $id)
     {
         $validator = Validator($request->all(), [
-            'title' => 'sometimes|required|string',
-            'description' => 'sometimes|required',
-        ], []);
+            'title' => 'required|string',
+            'description' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'title.required' => 'عنوان السلايدر مطلوب',
+            'image.image' => 'الملف يجب أن يكون صورة صالحة',
+            'image.mimes' => 'صيغة الصورة يجب أن تكون jpg أو jpeg أو png أو webp',
+            'image.max' => 'حجم الصورة يجب ألا يتجاوز 2 ميجابايت',
+        ]);
 
-        if (!$validator->fails()) {
-            $sliders =  Slider::findOrFail($id);
-            $sliders->description = $request->get('description');
-            $sliders->title = $request->get('title');
-
-
-            if (request()->hasFile('image')) {
-
-                $image = $request->file('image');
-
-                $imageName = time() . 'image.' . $image->getClientOriginalExtension();
-
-                $image->move('storage/images/slider', $imageName);
-
-
-                $sliders->image = $imageName;
-                $sliders->save();
-
-                }
-                if($sliders->save()){
-                     return ['redirect' => route('sliders.index')];
-                }
-
-             else {
-                return response()->json([
-                    'icon' => 'error',
-                    'title' => $validator->getMessageBag()->first(),
-
-                ], 400);
-            }
+        if ($validator->fails()) {
+            return response()->json([
+                'icon' => 'error',
+                'title' => $validator->getMessageBag()->first(),
+            ], 400);
         }
+
+        $sliders = Slider::findOrFail($id);
+        $sliders->title = $request->get('title');
+        $sliders->description = $request->get('description');
+
+        if ($request->hasFile('image')) {
+            // Remove the previous image if present.
+            if ($sliders->image) {
+                $oldPath = public_path('storage/images/slider/' . $sliders->image);
+                if (File::exists($oldPath)) {
+                    File::delete($oldPath);
+                }
+            }
+
+            $image = $request->file('image');
+            $imageName = time() . 'image.' . $image->getClientOriginalExtension();
+            $image->move('storage/images/slider', $imageName);
+
+            $sliders->image = $imageName;
+        }
+
+        $sliders->save();
+
+        return ['redirect' => route('sliders.index')];
     }
 
     /**
@@ -150,6 +156,20 @@ class SliderController extends Controller
      */
     public function destroy($id)
     {
-        $sliders = Slider::destroy($id);
+        $slider = Slider::findOrFail($id);
+
+        if ($slider->image) {
+            $filePath = public_path('storage/images/slider/' . $slider->image);
+            if (File::exists($filePath)) {
+                File::delete($filePath);
+            }
+        }
+
+        $isDeleted = $slider->delete();
+
+        return response()->json([
+            'icon' => $isDeleted ? 'success' : 'error',
+            'title' => $isDeleted ? 'تم حذف السلايدر بنجاح' : 'فشل الحذف',
+        ], $isDeleted ? 200 : 400);
     }
 }

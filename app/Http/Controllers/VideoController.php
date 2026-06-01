@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Video;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 
 class VideoController extends Controller
 {
@@ -93,6 +94,20 @@ class VideoController extends Controller
      */
     public function destroy(string $id)
     {
-        $videos = Video::destroy($id);
+        $video = Video::findOrFail($id);
+
+        if ($video->path) {
+            $filePath = public_path('storage/videos/video/' . $video->path);
+            if (File::exists($filePath)) {
+                File::delete($filePath);
+            }
+        }
+
+        $isDeleted = $video->delete();
+
+        return response()->json([
+            'icon' => $isDeleted ? 'success' : 'error',
+            'title' => $isDeleted ? 'تم حذف الفيديو بنجاح' : 'فشل الحذف',
+        ], $isDeleted ? 200 : 400);
     }
 }

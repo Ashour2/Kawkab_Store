@@ -88,6 +88,11 @@ class CategoryController extends Controller
      */
     public function destroy(string $id)
     {
-        $categories = Category::destroy($id);
+        $isDeleted = (bool) Category::destroy($id);
+
+        return response()->json([
+            'icon' => $isDeleted ? 'success' : 'error',
+            'title' => $isDeleted ? 'تم حذف التصنيف بنجاح' : 'فشل الحذف',
+        ], $isDeleted ? 200 : 400);
     }
 }

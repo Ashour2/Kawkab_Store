@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\NormalUser;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 
 class NormalUserController extends Controller
@@ -183,6 +184,23 @@ class NormalUserController extends Controller
      */
     public function destroy(string $id)
     {
-        $normalUsers = NormalUser::destroy($id);
+        $normalUser = NormalUser::findOrFail($id);
+
+        // Remove the avatar file before the related user record is deleted.
+        $avatar = optional($normalUser->user)->image;
+        if ($avatar) {
+            $filePath = public_path('storage/images/normalUser/' . $avatar);
+            if (File::exists($filePath)) {
+                File::delete($filePath);
+            }
+        }
+
+        // The NormalUser model's deleting event removes the related user record.
+        $isDeleted = $normalUser->delete();
+
+        return response()->json([
+            'icon' => $isDeleted ? 'success' : 'error',
+            'title' => $isDeleted ? 'تم حذف المستخدم بنجاح' : 'فشل الحذف',
+        ], $isDeleted ? 200 : 400);
     }
 }

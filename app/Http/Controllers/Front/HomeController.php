@@ -78,7 +78,7 @@ class HomeController extends Controller
             $isSaved = $contacts->save();
             return response()->json([
                 'icon' => 'success',
-                'title' => 'تم ارسال الطلب بنجاحs'
+                'title' => 'تم ارسال الطلب بنجاح'
             ], 200);
 
         } else {

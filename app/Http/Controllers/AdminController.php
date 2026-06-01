@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Admin;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
@@ -192,6 +193,23 @@ class AdminController extends Controller
      */
     public function destroy(string $id)
     {
-        $admins = Admin::destroy($id);
+        $admin = Admin::findOrFail($id);
+
+        // Remove the avatar file before the related user record is deleted.
+        $avatar = optional($admin->user)->image;
+        if ($avatar) {
+            $filePath = public_path('storage/images/admin/' . $avatar);
+            if (File::exists($filePath)) {
+                File::delete($filePath);
+            }
+        }
+
+        // The Admin model's deleting event removes the related user record.
+        $isDeleted = $admin->delete();
+
+        return response()->json([
+            'icon' => $isDeleted ? 'success' : 'error',
+            'title' => $isDeleted ? 'تم حذف المشرف بنجاح' : 'فشل الحذف',
+        ], $isDeleted ? 200 : 400);
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Image;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 
 class ImageController extends Controller
 {
@@ -94,6 +95,20 @@ class ImageController extends Controller
      */
     public function destroy(string $id)
     {
-        $images = Image::destroy($id);
+        $image = Image::findOrFail($id);
+
+        if ($image->path) {
+            $filePath = public_path('storage/images/image/' . $image->path);
+            if (File::exists($filePath)) {
+                File::delete($filePath);
+            }
+        }
+
+        $isDeleted = $image->delete();
+
+        return response()->json([
+            'icon' => $isDeleted ? 'success' : 'error',
+            'title' => $isDeleted ? 'تم حذف الصورة بنجاح' : 'فشل الحذف',
+        ], $isDeleted ? 200 : 400);
     }
 }

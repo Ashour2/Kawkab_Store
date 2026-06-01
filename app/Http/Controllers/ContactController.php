@@ -62,7 +62,7 @@ class ContactController extends Controller
             $isSaved = $contacts->save();
             return response()->json([
                 'icon' => 'success',
-                'title' => 'تم ارسال الطلب بنجاحs'
+                'title' => 'تم ارسال الطلب بنجاح'
             ], 200);
 
         } else {
@@ -116,6 +116,11 @@ class ContactController extends Controller
      */
     public function destroy($id)
     {
-        $contacts = Contact::destroy($id);
+        $isDeleted = (bool) Contact::destroy($id);
+
+        return response()->json([
+            'icon' => $isDeleted ? 'success' : 'error',
+            'title' => $isDeleted ? 'تم حذف الرسالة بنجاح' : 'فشل الحذف',
+        ], $isDeleted ? 200 : 400);
     }
 }
