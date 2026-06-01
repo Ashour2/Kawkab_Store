@@ -3,15 +3,10 @@
 namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
-use App\Models\Article;
-use App\Models\Author;
 use App\Models\Category;
-use App\Models\Comment;
-use App\Models\Commentt;
 use App\Models\Contact;
 use App\Models\Image;
 use App\Models\Slider;
-use App\Models\User;
 use App\Models\Video;
 use Illuminate\Http\Request;
 
@@ -22,8 +17,10 @@ class HomeController extends Controller
 
         $sliders = Slider::take(3)->get();
         $images = Image::orderBy('created_at', 'desc')->take(6)->get();
-        $videos = Video::orderBy('created_at', 'desc')->take(3)->get();
-        $categories = Category::where('status', 'active')->take(8)->get();
+        $categories = Category::where('status', 'active')
+            ->with('latestImages')
+            ->take(8)
+            ->get();
         return response()->view('news.index', compact('categories', 'sliders', 'images'));
     }
 

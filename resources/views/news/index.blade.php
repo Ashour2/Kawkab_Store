@@ -138,7 +138,7 @@
 
         <div class="row">
 
-        @foreach ($category->images as $image )
+        @foreach ($category->latestImages as $image )
         {{--  @if($category->id == $article->category_id)  --}}
 
             <div class="col-lg-4 col-sm-6 portfolio-item">

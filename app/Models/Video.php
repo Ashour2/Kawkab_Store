@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Video extends Model
 {
     use HasFactory;
-    public function category(){
 
+    protected $fillable = ['path', 'description', 'category_id'];
+
+    public function category()
+    {
         return $this->belongsTo(Category::class);
     }
 }

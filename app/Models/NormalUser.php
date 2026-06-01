@@ -3,13 +3,27 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class NormalUser extends Authenticatable
 {
     use HasFactory;
-    public function user()
+
+    protected $table = 'normal_users';
+
+    protected $fillable = ['email', 'password'];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected $casts = [
+        'password' => 'hashed',
+    ];
+
+    public function user(): MorphOne
     {
         return $this->morphOne(User::class, 'actor', 'actor_type', 'actor_id', 'id');
     }
