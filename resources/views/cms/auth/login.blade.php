@@ -17,14 +17,15 @@
 <body class="hold-transition login-page">
 <div class="login-box">
   <div class="login-logo">
-    <a href="cms/index2.html"><b>KAWKAB</a>
+    <a href="{{ url('/') }}"><b>KAWKAB</b></a>
   </div>
   <!-- /.login-logo -->
   <div class="card">
     <div class="card-body login-card-body">
       <p class="login-box-msg">Sign in to manage your website</p>
 
-      <form action="cms/index3.html" method="post">
+      <form action="{{ route('view.login') }}" method="post" onsubmit="event.preventDefault(); login();">
+        @csrf
         <div class="input-group mb-3">
           <input type="email" class="form-control" id="email" name="email" placeholder="Email">
           <div class="input-group-append">
