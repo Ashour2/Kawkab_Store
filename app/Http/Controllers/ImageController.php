@@ -36,8 +36,16 @@ class ImageController extends Controller
     public function store(Request $request)
     {
         $validator = Validator($request->all(), [
+            'path' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'description' => 'nullable|string',
+            'category_id' => 'required|exists:categories,id',
         ], [
-
+            'path.required' => 'الصورة مطلوبة',
+            'path.image' => 'الملف يجب أن يكون صورة صالحة',
+            'path.mimes' => 'صيغة الصورة يجب أن تكون jpg أو jpeg أو png أو webp',
+            'path.max' => 'حجم الصورة يجب ألا يتجاوز 2 ميجابايت',
+            'category_id.required' => 'التصنيف مطلوب',
+            'category_id.exists' => 'التصنيف المحدد غير موجود',
         ]);
 
         if (!$validator->fails()) {

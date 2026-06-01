@@ -39,8 +39,15 @@ class SliderController extends Controller
     public function store(Request $request)
     {
         $validator = Validator($request->all(), [
-            'title' => 'required',
-        ], []);
+            'title' => 'required|string',
+            'description' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ], [
+            'title.required' => 'عنوان السلايدر مطلوب',
+            'image.image' => 'الملف يجب أن يكون صورة صالحة',
+            'image.mimes' => 'صيغة الصورة يجب أن تكون jpg أو jpeg أو png أو webp',
+            'image.max' => 'حجم الصورة يجب ألا يتجاوز 2 ميجابايت',
+        ]);
 
         if (!$validator->fails()) {
             $sliders = new Slider();

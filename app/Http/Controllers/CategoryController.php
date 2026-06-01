@@ -36,11 +36,13 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $validator = Validator($request->all(), [
-            'name' => 'required',
-            'status' => 'required',
+            'name' => 'required|string',
+            'status' => 'required|in:active,inactive',
+            'description' => 'nullable|string',
         ], [
             'name.required'=>'اسم التصنيف مطلوب',
             'status.required'=>'حالة التصنيف مطلوب',
+            'status.in'=>'حالة التصنيف غير صالحة',
         ]);
 
         if (!$validator->fails()) {

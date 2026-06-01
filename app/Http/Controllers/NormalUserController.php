@@ -36,18 +36,25 @@ class NormalUserController extends Controller
     {
         {
                 $validator = Validator($request->all(), [
-                'first_name' => 'required',
-                'last_name' => 'required',
+                'first_name' => 'required|string',
+                'last_name' => 'required|string',
                 'mobile' => 'required|custom_mobile', // استخدم القاعدة المخصصة هنا
-                'password' => 'required',
-                'email' => 'required',
+                'password' => 'required|string|min:8',
+                'email' => 'required|email|unique:normal_users,email',
+                'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             ], [
                 'first_name.required' => 'الاسم الأول مطلوب',
                 'last_name.required' => 'اسم العائلة مطلوب',
                 'mobile.required' => 'رقم الهاتف مطلوب ويجب أن يبدأ بـ 05 ويحتوي على 10 أحرف',
                 'mobile.custom_mobile' => 'رقم الهاتف مطلوب ويجب أن يبدأ بـ 05 ويحتوي على 10 أحرف',
                 'password.required' => 'كلمة المرور مطلوبة',
+                'password.min' => 'كلمة المرور يجب ألا تقل عن 8 أحرف',
                 'email.required' => 'البريد الإلكتروني مطلوب',
+                'email.email' => 'صيغة البريد الإلكتروني غير صحيحة',
+                'email.unique' => 'البريد الإلكتروني مستخدم من قبل',
+                'image.image' => 'الملف يجب أن يكون صورة صالحة',
+                'image.mimes' => 'صيغة الصورة يجب أن تكون jpg أو jpeg أو png أو webp',
+                'image.max' => 'حجم الصورة يجب ألا يتجاوز 2 ميجابايت',
             ]);
 
 
@@ -124,18 +131,22 @@ class NormalUserController extends Controller
     {
 
         $validator = Validator($request->all(), [
-            'first_name' => 'required',
-            'last_name' => 'required',
+            'first_name' => 'required|string',
+            'last_name' => 'required|string',
             'mobile' => 'required|custom_mobile', // استخدم القاعدة المخصصة هنا
-            // 'password' => 'required',
-            'email' => 'required',
+            'email' => 'required|email|unique:normal_users,email,' . $id,
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ], [
             'first_name.required' => 'الاسم الأول مطلوب',
             'last_name.required' => 'اسم العائلة مطلوب',
             'mobile.required' => 'رقم الهاتف مطلوب ويجب أن يبدأ بـ 05 ويحتوي على 10 أحرف',
             'mobile.custom_mobile' => 'رقم الهاتف مطلوب ويجب أن يبدأ بـ 05 ويحتوي على 10 أحرف',
-            // 'password.required' => 'كلمة المرور مطلوبة',
             'email.required' => 'البريد الإلكتروني مطلوب',
+            'email.email' => 'صيغة البريد الإلكتروني غير صحيحة',
+            'email.unique' => 'البريد الإلكتروني مستخدم من قبل',
+            'image.image' => 'الملف يجب أن يكون صورة صالحة',
+            'image.mimes' => 'صيغة الصورة يجب أن تكون jpg أو jpeg أو png أو webp',
+            'image.max' => 'حجم الصورة يجب ألا يتجاوز 2 ميجابايت',
         ]);
 
         if(! $validator->fails()){

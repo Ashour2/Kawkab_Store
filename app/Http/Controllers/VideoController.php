@@ -35,8 +35,16 @@ class VideoController extends Controller
     public function store(Request $request)
     {
         $validator = Validator($request->all(), [
+            'path' => 'required|file|mimetypes:video/mp4,video/webm,video/ogg,video/quicktime|max:51200',
+            'description' => 'nullable|string',
+            'category_id' => 'required|exists:categories,id',
         ], [
-
+            'path.required' => 'ملف الفيديو مطلوب',
+            'path.file' => 'يجب رفع ملف صالح',
+            'path.mimetypes' => 'صيغة الفيديو يجب أن تكون mp4 أو webm أو ogg أو mov',
+            'path.max' => 'حجم الفيديو يجب ألا يتجاوز 50 ميجابايت',
+            'category_id.required' => 'التصنيف مطلوب',
+            'category_id.exists' => 'التصنيف المحدد غير موجود',
         ]);
 
         if (!$validator->fails()) {
